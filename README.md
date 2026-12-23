@@ -5,9 +5,6 @@ An unofficial Android remote for Panasonic air conditioners, for phones with an 
 
 <img src="docs/screenshot.png" alt="Main screen: 27°, cool mode, off in 30 minutes at 06:00" width="300">
 
-แอปรีโมตแอร์ Panasonic สำหรับมือถือ Android ที่มี IR blaster กด 30m แล้วแอร์จะปิดเองใน 30 นาที
-โดยไม่ต้องตั้งนาฬิกาที่รีโมตก่อน
-
 ## Why
 
 The original remote only has a 24-hour OFF timer that depends on its own clock, and that clock

@@ -18,14 +18,14 @@ away.
 - Countdown to off: 30 min to 4 h, or a custom time up to 23 h 50 min
 - Fixed 24-hour ON/OFF schedule
 - nanoe-G and Auto Comfort (experimental, see below)
-- Remote types DKE, JKE, NKE, CKP and RKR, at 36.7 or 38 kHz
+- Remote types DKE, JKE, NKE, CKP and RKR, with adjustable carrier frequency and pulse length
 - No internet permission, no ads, no tracking
 
 ## Tested with
 
 | Air conditioner | Original remote | Phone | Settings | Result |
 | --- | --- | --- | --- | --- |
-| CS-PC18QKT | PN1122 | POCO X6 Pro | DKE, 38 kHz | Commands and OFF timer accepted |
+| CS-PC18QKT | PN1122 | POCO X6 Pro | DKE, 38 kHz, Longer pulses | Commands and OFF timer accepted |
 
 Does it work with yours? Please open an issue with the same details, whether it worked or not.
 
@@ -41,10 +41,10 @@ The APK is written to `app/build/outputs/apk/debug/`. Android 8.0 or newer is re
 
 ## If the A/C does not respond
 
-1. Point the **top edge** of the phone straight at the A/C's receiver, and move closer. A phone's IR
-   light is generally weaker than a real remote's.
-2. In Settings, try the other carrier frequency.
-3. Then try the other remote types.
+1. Point the **top edge** of the phone straight at the A/C's receiver, and move closer. Holding the
+   phone lower helped in our test, even with the A/C high on the wall.
+2. In Settings, try the other carrier frequencies.
+3. Then try Standard pulse length, and after that the other remote types.
 
 The **?** button in the app covers the rest.
 
@@ -77,6 +77,10 @@ known which one matters:
 
 - bit 3 of byte 13 is set
 - the time of the timer that is *not* in use is sent as `0` instead of `0x600`
+
+**Range.** Weak pulses look shorter to an IR receiver than they are. The app can lengthen each pulse
+by 50, 100 or 150 µs and shorten the gap after it to match. In an informal test, 100 µs reached
+further than 0 or 50, so it is the default.
 
 ## Code
 

@@ -27,10 +27,10 @@ class IrTransmitter(context: Context) {
     }
 
     /** Sends one frame. Blocks for the length of the burst (about 0.25 s): call off the main thread. */
-    fun transmit(carrierHz: Int, frame: ByteArray): IrResult {
+    fun transmit(carrierHz: Int, frame: ByteArray, stretch: Int): IrResult {
         val ir = manager?.takeIf { hasEmitter } ?: return IrResult.NoEmitter
         return try {
-            ir.transmit(carrierHz, PanasonicIrEncoder.toPulses(frame))
+            ir.transmit(carrierHz, PanasonicIrEncoder.toPulses(frame, stretch))
             IrResult.Sent
         } catch (e: RuntimeException) {
             // Unsupported carrier, missing permission, or an error from the vendor's IR driver.

@@ -81,6 +81,8 @@ private val Moss = Color(0xFF9BD6A4)
 private val Sand = Color(0xFFE9C58A)
 private val Coral = Color(0xFFFFB4A6)
 
+private val PULSE_LENGTHS = mapOf(0 to "Standard", 50 to "Long", 100 to "Longer", 150 to "Longest")
+private val CARRIERS = listOf(36_700, 37_500, 38_000, 38_500, 39_000)
 private val CHIP_MINUTES = listOf(30, 60, 90, 120, 180, 240)
 
 private fun accentFor(mode: AcMode) = when (mode) {
@@ -490,11 +492,12 @@ private fun RoundButton(symbol: String, description: String, enabled: Boolean, o
 private val HELP = listOf(
     "No beep?" to "The A/C beeps when it receives a command. If it stays silent, point the top edge " +
         "of the phone straight at the unit's receiver, usually next to its indicator lights, and " +
-        "press again. Moving closer and keeping your finger or case off the top edge helps. A " +
-        "phone's IR light is generally weaker than a real remote's.",
+        "press again. Holding the phone lower can help, even though the A/C is high up. So can " +
+        "moving closer and keeping your finger or case off the top edge.",
     "How do I send again without changing anything?" to "Tap the mode that is already selected. " +
         "Every command carries all settings, so one beep brings the A/C fully up to date.",
-    "Never any beep?" to "In Settings, try the other carrier frequency first, then the other remote types.",
+    "Never any beep?" to "In Settings, try the other carrier frequencies first, then Standard " +
+        "pulse length, then the other remote types.",
     "Does tapping 30m set the timer right away?" to "Yes. The off time is sent immediately and the " +
         "TIMER light on the A/C should turn on. The A/C then switches itself off, so the phone can " +
         "be put away.",
@@ -545,8 +548,8 @@ private fun SettingsSheet(state: RemoteState, viewModel: RemoteViewModel, onDism
                     )
                 }
             }
-            Section("Carrier frequency") {
-                Options(listOf(36_700, 38_000), state.carrierHz, { "${it / 1000.0} kHz" }, viewModel::setCarrier)
+            Section("Carrier frequency (kHz)") {
+                Options(CARRIERS, state.carrierHz, { "${it / 1000.0}".removeSuffix(".0") }, viewModel::setCarrier)
                 val note = when {
                     !viewModel.hasEmitter -> "No IR blaster found on this phone."
                     viewModel.listsCarrier(state.carrierHz) == false ->
@@ -554,6 +557,17 @@ private fun SettingsSheet(state: RemoteState, viewModel: RemoteViewModel, onDism
                     else -> null
                 }
                 if (note != null) Text(note, color = Coral, fontSize = 13.sp)
+            }
+            Section("Pulse length") {
+                Options(
+                    PULSE_LENGTHS.keys.toList(), state.pulseStretch, { PULSE_LENGTHS.getValue(it) },
+                    viewModel::setPulseStretch,
+                )
+                Text(
+                    "Longer pulses can reach further. If the A/C does not respond even up close, try " +
+                        "Standard.",
+                    color = Fog, fontSize = 13.sp,
+                )
             }
             ToggleRow(
                 "Exact-minute timers",

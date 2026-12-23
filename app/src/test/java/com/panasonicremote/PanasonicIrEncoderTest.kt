@@ -201,6 +201,15 @@ class PanasonicIrEncoderTest {
         assertTrue("Android rejects patterns of 2 s or more", p.sum() < 2_000_000)
     }
 
+    @Test fun `stretching lengthens marks without changing the rhythm`() {
+        val frame = encodeState(dke())
+        val normal = toPulses(frame)
+        val long = toPulses(frame, stretch = 100)
+        for (i in normal.indices) assertEquals(normal[i] + if (i % 2 == 0) 100 else -100, long[i])
+        assertEquals(normal.sum() + 100, long.sum()) // one more mark than spaces
+        assertTrue(toPulses(frame, PanasonicIrEncoder.MAX_STRETCH).all { it > 0 })
+    }
+
     @Test fun `short frame pulse length matches the capture`() {
         assertEquals(263, toPulses(PanasonicIrEncoder.ION_TOGGLE).size)
     }

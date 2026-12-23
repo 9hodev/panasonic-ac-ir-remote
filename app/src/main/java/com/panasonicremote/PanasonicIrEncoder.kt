@@ -88,6 +88,7 @@ object PanasonicIrEncoder {
     const val ONE_SPACE = 1296
     const val ZERO_SPACE = 432
     const val SECTION_GAP = 10_000
+    const val MAX_STRETCH = 150
 
     /** Value the remotes send in an 11-bit time field that is not in use. */
     private const val TIME_UNSET = 0x600
@@ -185,8 +186,13 @@ object PanasonicIrEncoder {
     /**
      * Converts a frame to alternating mark/space durations in microseconds, starting and ending
      * with a mark, as [android.hardware.ConsumerIrManager.transmit] expects.
+     *
+     * [stretch] lengthens every mark by that many microseconds and shortens the following space by
+     * the same amount, so the overall rhythm is unchanged. Receivers see weak marks as shorter than
+     * they are, which this can compensate for at a distance.
      */
-    fun toPulses(frame: ByteArray): IntArray {
+    fun toPulses(frame: ByteArray, stretch: Int = 0): IntArray {
+        require(stretch in 0..MAX_STRETCH) { "Stretch out of range: $stretch" }
         require(frame.size > SECTION1_LENGTH) { "Frame too short: ${frame.size}" }
         // Per section: header (2) + bits (16 per byte) + stop mark (1); one gap in between.
         val pulses = IntArray(frame.size * 16 + 2 * 3 + 1)
@@ -206,6 +212,7 @@ object PanasonicIrEncoder {
         section(0, SECTION1_LENGTH)
         pulses[i++] = SECTION_GAP
         section(SECTION1_LENGTH, frame.size)
+        for (n in pulses.indices) pulses[n] += if (n % 2 == 0) stretch else -stretch
         return pulses
     }
 

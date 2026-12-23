@@ -49,7 +49,8 @@ class RemoteViewModel(app: Application) : AndroidViewModel(app) {
             for (shortFrame in queue) {
                 val frame = shortFrame ?: takeStateFrame()
                 val hz = _state.value.carrierHz
-                val result = withContext(Dispatchers.IO) { transmitter.transmit(hz, frame) }
+                val stretch = _state.value.pulseStretch
+                val result = withContext(Dispatchers.IO) { transmitter.transmit(hz, frame, stretch) }
                 if (result is IrResult.Sent) _lastSent.value = LocalDateTime.now()
                 _results.trySend(result)
                 delay(MESSAGE_GAP_MS)
@@ -132,6 +133,7 @@ class RemoteViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setVariant(variant: ProtocolVariant) = update { it.copy(variant = variant) }
     fun setCarrier(hz: Int) = update { it.copy(carrierHz = hz) }
+    fun setPulseStretch(stretch: Int) = update { it.copy(pulseStretch = stretch) }
     fun setExactMinutes(exact: Boolean) = update { it.copy(exactMinutes = exact) }
     fun setEconaviCode(code: Int?) = update { it.copy(econaviCode = code) }
 

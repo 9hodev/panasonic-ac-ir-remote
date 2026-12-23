@@ -33,6 +33,11 @@ data class RemoteState(
     val variant: ProtocolVariant = ProtocolVariant.DKE,
     /** 38 kHz is what a CS-PC18QKT (remote PN1122) was seen to respond to. */
     val carrierHz: Int = 38_000,
+    /**
+     * See [PanasonicIrEncoder.toPulses]. Of 0, 50 and 100, the last reached furthest from a
+     * POCO X6 Pro to a CS-PC18QKT.
+     */
+    val pulseStretch: Int = 100,
     /** Send timers to the minute instead of on the 10-minute grid the real remotes use. */
     val exactMinutes: Boolean = false,
     /** The two identifying bytes of the ECONAVI frame, if the user has supplied them. */

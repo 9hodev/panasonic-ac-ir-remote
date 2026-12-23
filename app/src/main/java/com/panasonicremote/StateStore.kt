@@ -25,6 +25,7 @@ class StateStore(context: Context) {
         putString("syncedAt", s.syncedAt?.toString())
         putString("variant", s.variant.name)
         putInt("carrierHz", s.carrierHz)
+        putInt("pulseStretch", s.pulseStretch)
         putBoolean("exactMinutes", s.exactMinutes)
         putInt("econaviCode", s.econaviCode ?: NONE)
     }
@@ -51,6 +52,8 @@ class StateStore(context: Context) {
             syncedAt = dateTime("syncedAt"),
             variant = enum("variant", d.variant),
             carrierHz = prefs.getInt("carrierHz", d.carrierHz),
+            pulseStretch = prefs.getInt("pulseStretch", d.pulseStretch)
+                .coerceIn(0, PanasonicIrEncoder.MAX_STRETCH),
             exactMinutes = prefs.getBoolean("exactMinutes", d.exactMinutes),
             econaviCode = optionalInt("econaviCode"),
         )

@@ -1,0 +1,6 @@
+<resources>
+    <color name="background">#0D1417</color>
+    <style name="Theme.PanasonicRemote" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+    </style>
+</resources>
